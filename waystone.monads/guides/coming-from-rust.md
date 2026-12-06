@@ -114,11 +114,26 @@ Two things help:
 
 Prefer `UnwrapOrNull` on value types unless you genuinely want the default.
 
-### `match` becomes a method, and it is the only exhaustive option
+### `match` becomes `Match`, or a `switch` on C# 15
 
-Use `Match` wherever you would reach for Rust's `match`. It is the only way to consume either type exhaustively.
+Use `Match` wherever you would use Rust's `match`. It takes exactly two branches, both required, and works on every C# version.
 
-C#'s exhaustiveness check cannot see that the hierarchy is closed. The `internal` member that stops anything outside the assembly deriving from `Option<T>` is invisible to it, so a `switch` expression covering both cases still reports `CS8509` and asks for a `_` arm you can never reach. `Match` takes exactly two branches, both required, and warns about nothing.
+From 7.8.0, on C# 15 or later, a `switch` expression that names both cases is exhaustive too:
+
+<!-- snippet: coming-from-rust-exhaustive-switch -->
+<!-- source: sample/Waystone.Monads.Docs/Waystone.Monads.Docs.Core.Sample/Guides/ComingFromRust.cs -->
+```csharp
+string sponsor = maybePatron switch
+{
+    Some<string>(var patron) => $"Sponsored by {patron}",
+    None<string> => "No patron",
+};
+```
+<!-- endSnippet -->
+
+`Option<T>` and `Result<TOk, TErr>` are `closed` types, so the compiler knows the two cases are the only ones. You do not need a `_` arm.
+
+On C# 14 or earlier, the compiler cannot see that the types are closed. The same `switch` reports `CS8509` and asks for a `_` arm you can never reach, so use `Match` there.
 
 ### `if let Some(x)` becomes a positional pattern
 
